@@ -32,7 +32,7 @@ class Cloudflare implements Driver
             return null;
         }
 
-        $startDate = now()->subDays($days)->toDateString();
+        $startDate = now()->subDays(max($days, 1) - 1)->toDateString(); // includes today
         $endDate   = now()->toDateString();
 
         $page = $this->pageFilter($url);
