@@ -2,47 +2,32 @@
 
 Cloudflare driver for Laravel Analytics bridge.
 
-Cloudflare Web Analytics requires two credentials to query data via the Analytics API:
+The driver reads the HTTP traffic of a Cloudflare zone from the GraphQL Analytics API (`httpRequestsAdaptiveGroups`). It doesn't use Cloudflare Web Analytics, so no tracking script is needed, but the site must be proxied through Cloudflare (orange cloud in the DNS settings). The numbers are HTTP requests to the page path, not visits counted by a script in the browser.
 
-- **siteTag** → A unique identifier for your website.
-- **API Token** → An access token that authorizes your app to query the GraphQL API.
+It needs two credentials:
 
-## 1. Find Your `siteTag`
+- **Zone ID** of the domain
+- **API token** with read access to the zone analytics
 
-The `siteTag` is generated when you enable **Web Analytics** for a domain.
+## 1. Find the Zone ID
 
-1. Log in to [Cloudflare Dashboard](https://dash.cloudflare.com/).
-2. Select your **website** from the list.
-3. In the sidebar, go to **Analytics → Web Analytics**.
-4. If you haven’t yet enabled Web Analytics, click **Enable Web Analytics** and follow the setup.
-5. Cloudflare will show you a **JavaScript snippet** to embed in your site.
-   Example:
-   ```html
-   <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
-           data-cf-beacon='{"token": "abcd1234efgh5678ijkl9012mnop3456", "siteTag": "xyz987654321"}'></script>
-    ```
-6. Copy the `siteTag` value from inside the `data-cf-beacon` attribute.
+1. Log in to the [Cloudflare Dashboard](https://dash.cloudflare.com/).
+2. Select the domain of your website.
+3. Copy the **Zone ID** from the API section on the right side of the overview page.
 
-> **Note**: The `siteTag` is unique per domain you configure.
+## 2. Create an API token
 
----
+1. Go to [My Profile → API Tokens](https://dash.cloudflare.com/profile/api-tokens).
+2. Click **Create Token** and choose **Create Custom Token**.
+3. Add the permission **Zone → Analytics → Read**.
+4. Under **Zone Resources**, include the zone of your website.
+5. Create the token and copy it.
 
-## 2. Create an API Token
+How far back the data goes depends on the Cloudflare plan of the zone.
 
-You need a token to access the **Cloudflare GraphQL Analytics API**.
+## 3. Configure the Analytics Bridge
 
-1. Go to your [Cloudflare Dashboard → My Profile → API Tokens](https://dash.cloudflare.com/profile/api-tokens).
-2. Click **Create Token**.
-3. Choose **Create Custom Token**.
-4. Add permissions:
-   - **Account → Analytics → Read**
-   - (If you only want Web Analytics, this scope is enough.)
-5. Select the **account** that contains your website.
-6. Save and copy the generated **API Token**.
-
-## 3. Configure in Analytics Bridge
-
-The `./config/analytics-bridge.php` file already contains:
+`./config/analytics-bridge.php` already contains:
 
 ```php
 return [
@@ -59,10 +44,10 @@ return [
 ];
 ```
 
-Add the required key/value pairs to your `.env` file:
+Despite its name, `CLOUDFLARE_SITETAG` takes the Zone ID. Add the values to your `.env` file:
 
 ```
 ANALYTICS_DRIVER="cloudflare"
-CLOUDFLARE_SITETAG="..."
-CLOUDFLARE_TOKEN="..."
+CLOUDFLARE_SITETAG="<zone ID>"
+CLOUDFLARE_TOKEN="<API token>"
 ```
